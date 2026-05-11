@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinical Trial Q&A Bot</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔬</text></svg>">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <div class="logo">
+      <span class="logo-mark">🔬</span>
+      <div>
+        <div class="logo-title">Clinical Trial Q&A Bot</div>
+        <div class="logo-sub">Powered by Claude AI</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="https://github.com/szmsk" target="_blank" class="gh-link">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="app-layout">
+
+  <!-- ── LEFT PANEL ── -->
+  <aside class="left-panel">
+
+    <div class="panel-card" id="apiCard">
+      <div class="card-label">API KEY</div>
+      <div class="api-row">
+        <input type="password" id="apiKey" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+        <button class="icon-btn" onclick="toggleKey()" title="Show/hide">👁</button>
+      </div>
+      <div class="api-hint">Get key at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></div>
+    </div>
+
+    <div class="panel-card" id="uploadCard">
+      <div class="card-label">DOCUMENT</div>
+
+      <div class="drop-zone" id="dropZone"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)"
+           onclick="document.getElementById('fileInput').click()">
+        <div class="drop-icon">📄</div>
+        <div class="drop-text">Drop PDF here<br><span>or click to browse</span></div>
+        <input type="file" id="fileInput" accept=".pdf" style="display:none" onchange="handleFile(event)">
+      </div>
+
+      <div class="upload-progress" id="uploadProgress" style="display:none">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-label" id="progressLabel">Processing...</div>
+      </div>
+
+      <div class="doc-info" id="docInfo" style="display:none">
+        <div class="doc-meta">
+          <span class="doc-icon">📋</span>
+          <div>
+            <div class="doc-name" id="docName">—</div>
+            <div class="doc-stats" id="docStats">—</div>
+          </div>
+          <button class="remove-btn" onclick="removeDoc()" title="Remove document">✕</button>
+        </div>
+        <div class="doc-summary" id="docSummary"></div>
+      </div>
+    </div>
+
+    <div class="panel-card suggestions-card" id="suggestCard" style="display:none">
+      <div class="card-label">SUGGESTED QUESTIONS</div>
+      <div id="suggestedList"></div>
+    </div>
+
+    <div class="panel-card" id="infoCard">
+      <div class="card-label">HOW IT WORKS</div>
+      <ol class="how-list">
+        <li>Enter your Anthropic API key</li>
+        <li>Upload a clinical trial PDF</li>
+        <li>Ask any question about the document</li>
+        <li>Claude answers using only the document content</li>
+      </ol>
+      <div class="info-note">✓ PDF never leaves your server<br>✓ No data stored permanently<br>✓ Works with protocols, ICFs, CSRs, IBs</div>
+    </div>
+
+  </aside>
+
+  <!-- ── RIGHT PANEL — CHAT ── -->
+  <section class="chat-panel">
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="welcome-msg">
+        <div class="welcome-icon">🔬</div>
+        <h2>Clinical Trial Q&A Bot</h2>
+        <p>Upload a clinical trial document (protocol, informed consent, clinical study report, investigator's brochure) and ask any question about its content.</p>
+        <p class="welcome-sub">Built by Szymon Kloskowski · <a href="https://github.com/szmsk" target="_blank">github.com/szmsk</a></p>
+      </div>
+    </div>
+
+    <div class="chat-input-wrap" id="chatInputWrap">
+      <div class="chat-input-bar">
+        <textarea
+          id="questionInput"
+          placeholder="Ask a question about the document… (e.g. What are the primary endpoints?)"
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+          disabled></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendQuestion()" disabled>
+          <span id="sendIcon">↑</span>
+        </button>
+      </div>
+      <div class="input-hint" id="inputHint">Upload a PDF to start asking questions</div>
+    </div>
+
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
